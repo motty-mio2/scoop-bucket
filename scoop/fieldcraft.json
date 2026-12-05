@@ -1,0 +1,37 @@
+{
+    "version": "0.9.1",
+    "description": "One open-source modeler for structures, heat and fluids (FEA/CFD), built from scratch in pure Rust.",
+    "homepage": "https://tangency-labs.github.io/fieldcraft/",
+    "license": "MIT|Apache-2.0",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/tangency-labs/fieldcraft/releases/download/v0.9.1/fieldcraft-0.9.1-windows-x64.zip",
+            "hash": "00b3586848be024a318bfd1b560a3f697274a3eb29eb0fdd9dd46b517353da12",
+            "extract_dir": "fieldcraft-0.9.1-windows-x64"
+        }
+    },
+    "bin": [
+        "fieldcraft.exe",
+        "fieldcraft-cli.exe"
+    ],
+    "shortcuts": [
+        [
+            "fieldcraft.exe",
+            "FieldCraft"
+        ]
+    ],
+    "checkver": {
+        "github": "https://github.com/tangency-labs/fieldcraft"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/tangency-labs/fieldcraft/releases/download/v$version/fieldcraft-$version-windows-x64.zip",
+                "extract_dir": "fieldcraft-$version-windows-x64"
+            }
+        },
+        "hash": {
+            "url": "$baseurl/SHA256SUMS.txt"
+        }
+    }
+}
