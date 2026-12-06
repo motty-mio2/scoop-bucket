@@ -1,23 +1,23 @@
 {
-    "version": "0.55.0",
+    "version": "0.56.0",
     "description": "An open-source parametric 3D CAD application built in pure Rust.",
     "homepage": "https://solidcraft.io",
     "license": "MIT|Apache-2.0",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/tangency-labs/solidcraft/releases/download/v0.55.0/solidcraft-0.55.0-windows-x64-portable.zip",
-            "hash": "af4decd73ac4819dc45ed6c3f8d35eda236384bb93da76a9876c8eb1139887dd",
-            "extract_dir": "solidcraft-0.55.0-windows-x64-portable"
+            "url": "https://github.com/tangency-labs/solidcraft/releases/download/v0.56.0/solidcraft-0.56.0-windows-x64-portable.zip",
+            "hash": "09bdc3c28c3e0422d60fd6bd9185341ae58c6ebe081191e67547a126094b1c25",
+            "extract_dir": "solidcraft-0.56.0-windows-x64-portable"
         },
         "32bit": {
-            "url": "https://github.com/tangency-labs/solidcraft/releases/download/v0.55.0/solidcraft-0.55.0-windows-x86-portable.zip",
-            "hash": "b22d0251364d48e3ba5265d3682fa04f70ce75e8d45a46ec3367e61e5062558a",
-            "extract_dir": "solidcraft-0.55.0-windows-x86-portable"
+            "url": "https://github.com/tangency-labs/solidcraft/releases/download/v0.56.0/solidcraft-0.56.0-windows-x86-portable.zip",
+            "hash": "5658ef455c5fe80756c9bd01bbc38849f4f79a61a184cd50d3b07ff698aa7ee4",
+            "extract_dir": "solidcraft-0.56.0-windows-x86-portable"
         },
         "arm64": {
-            "url": "https://github.com/tangency-labs/solidcraft/releases/download/v0.55.0/solidcraft-0.55.0-windows-arm64-portable.zip",
-            "hash": "77bf1cbfb1bc8203750c95b2f8fc503b0febf61074ccc7d97d0d8a0135d2db6e",
-            "extract_dir": "solidcraft-0.55.0-windows-arm64-portable"
+            "url": "https://github.com/tangency-labs/solidcraft/releases/download/v0.56.0/solidcraft-0.56.0-windows-arm64-portable.zip",
+            "hash": "a446f08cebeaf799760dc4b3b2435dfce72ae1d7bb0585c778c41bbb7e915f9d",
+            "extract_dir": "solidcraft-0.56.0-windows-arm64-portable"
         }
     },
     "bin": [
