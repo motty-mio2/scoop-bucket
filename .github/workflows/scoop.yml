@@ -1,8 +1,18 @@
 name: check_update
 on:
   schedule:
-    - cron: "0 0 * * 0"
+    - cron: "0 0 * * *"
   workflow_dispatch:
+    inputs:
+      auto_merge:
+        description: "Automatically squash-merge verified update PRs"
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+  pull-requests: write
 
 jobs:
   update:
@@ -20,11 +30,25 @@ jobs:
         with:
           repository: ScoopInstaller/Scoop
           path: "scoop_core"
+      - name: Install Scoop
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $scoopDir = Join-Path $env:RUNNER_TEMP "scoop"
+          $installer = Join-Path $env:RUNNER_TEMP "install-scoop.ps1"
+          Invoke-RestMethod -Uri "https://get.scoop.sh" -OutFile $installer
+          & $installer -RunAsAdmin -ScoopDir $scoopDir
+          "SCOOP=$scoopDir" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "$scoopDir\shims" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
       - name: check_version
         shell: pwsh
         run: |
           git config --global user.email "motty.mio2@gmail.com"
           git config --global user.name "Github Actions"
-          . "$(Convert-Path '.\bucket\check_scoop.ps1')" -repo "$(Convert-Path '.\bucket')" -SCOOP_HOME "$(Convert-Path '.\scoop_core')"
+          $autoMerge = ("${{ github.event_name }}" -eq "schedule") -or ("${{ inputs.auto_merge }}" -eq "true")
+          & "$(Convert-Path '.\bucket\check_scoop.ps1')" `
+            -repo "$(Convert-Path '.\bucket')" `
+            -SCOOP_HOME "$(Convert-Path '.\scoop_core')" `
+            -AutoMerge:$autoMerge
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
