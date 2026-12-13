@@ -90,7 +90,7 @@ function Invoke-ManifestVerification {
     try {
         $ErrorActionPreference = "Continue"
         $global:LASTEXITCODE = 0
-        & $shellExe -NoProfile -File $verifyScript -ManifestPath $manifestPath
+        & $shellExe -NoProfile -File $verifyScript -ManifestPath $manifestPath | Out-Host
         $exitCode = if ($null -eq $LASTEXITCODE) { 0 } else { [int]$LASTEXITCODE }
     }
     finally {
@@ -124,7 +124,7 @@ function Invoke-SquashMergeWithRetry {
         $ErrorActionPreference = "Continue"
         for ($attempt = 1; $attempt -le $MaxAttempts; $attempt++) {
             $global:LASTEXITCODE = 0
-            gh pr merge $PrUrl --squash
+            gh pr merge $PrUrl --squash | Out-Host
             if ($LASTEXITCODE -eq 0) {
                 return $true
             }
