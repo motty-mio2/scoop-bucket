@@ -171,7 +171,7 @@ function Invoke-ScoopCommand {
     try {
         $ErrorActionPreference = "Continue"
         $global:LASTEXITCODE = 0
-        & scoop @Arguments
+        & scoop @Arguments | Out-Host
         return $(if ($null -eq $LASTEXITCODE) { 0 } else { [int]$LASTEXITCODE })
     }
     finally {
