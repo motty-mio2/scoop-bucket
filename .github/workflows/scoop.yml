@@ -10,13 +10,13 @@ jobs:
     runs-on: windows-latest
     steps:
       - name: Checkout Bucket
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
           repository: motty-mio2/scoop-bucket
           path: "bucket"
       - name: Checkout Scoop
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7.0.1
         with:
           repository: ScoopInstaller/Scoop
           path: "scoop_core"
