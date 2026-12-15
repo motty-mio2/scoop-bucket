@@ -261,8 +261,8 @@ function Test-InstallManifest {
 }
 
 if ($ManifestPath.Count -eq 0) {
-    $scoopDir = Join-Path $PSScriptRoot "scoop"
-    $ManifestPath = @(Get-ChildItem -LiteralPath $scoopDir -Filter "*.json" | Sort-Object Name | ForEach-Object { $_.FullName })
+    $bucketDir = Join-Path $PSScriptRoot "bucket"
+    $ManifestPath = @(Get-ChildItem -LiteralPath $bucketDir -Filter "*.json" | Sort-Object Name | ForEach-Object { $_.FullName })
 }
 
 if ($ManifestPath.Count -eq 0) {
@@ -297,3 +297,4 @@ if ($failed.Count -gt 0) {
 
 Write-Host "All $($ManifestPath.Count) manifest(s) verified successfully."
 exit 0
+
