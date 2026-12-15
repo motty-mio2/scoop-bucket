@@ -1,0 +1,73 @@
+name: Excavator
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 0 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  excavate:
+    name: Excavate
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Record pre-excavate commit
+        id: before
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $sha = (git rev-parse HEAD).Trim()
+          "sha=$sha" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          Write-Host "Pre-excavate HEAD: $sha"
+
+      - name: Excavate
+        uses: ScoopInstaller/GithubActions@v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SKIP_UPDATED: 1
+
+      - name: Verify updated manifests
+        shell: pwsh
+        env:
+          BEFORE_SHA: ${{ steps.before.outputs.sha }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $afterSha = (git rev-parse HEAD).Trim()
+          Write-Host "Post-excavate HEAD: $afterSha"
+          if ($env:BEFORE_SHA -eq $afterSha) {
+            Write-Host "No commits created by Excavator; skipping install verification."
+            exit 0
+          }
+
+          $manifests = @(git diff --name-only --diff-filter=ACMR "$($env:BEFORE_SHA)..$afterSha" -- "bucket/*.json" | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
+          if ($manifests.Count -eq 0) {
+            Write-Host "No manifest changes to verify."
+            exit 0
+          }
+
+          Write-Host "Verifying $($manifests.Count) updated manifest(s):"
+          $manifests | ForEach-Object { Write-Host "  $_" }
+
+          $scoopDir = Join-Path $env:USERPROFILE "SCOOP"
+          $shimsDir = Join-Path $scoopDir "shims"
+          if (Test-Path -LiteralPath $shimsDir) {
+            $env:SCOOP = $scoopDir
+            $env:PATH = "$shimsDir;$env:PATH"
+          }
+          if (-not (Get-Command scoop -ErrorAction SilentlyContinue)) {
+            $scoopDir = Join-Path $env:RUNNER_TEMP "scoop"
+            $installer = Join-Path $env:RUNNER_TEMP "install-scoop.ps1"
+            Invoke-RestMethod -Uri "https://get.scoop.sh" -OutFile $installer
+            & $installer -RunAsAdmin -ScoopDir $scoopDir
+            $env:SCOOP = $scoopDir
+            $env:PATH = "$scoopDir\shims;$env:PATH"
+          }
+
+          & .\verify_scoop.ps1 -ManifestPath $manifests
