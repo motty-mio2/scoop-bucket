@@ -1,0 +1,99 @@
+name: verify_manifests
+
+on:
+  pull_request:
+    paths:
+      - "scoop/*.json"
+      - "verify_scoop.ps1"
+      - ".github/workflows/ci.yml"
+  workflow_dispatch:
+    inputs:
+      app:
+        description: "Specific app name in scoop/ to verify (leave empty to verify all)"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: verify
+    runs-on: windows-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Determine target manifests
+        id: targets
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $manifests = @()
+
+          if ("${{ github.event_name }}" -eq "workflow_dispatch") {
+            $app = "${{ inputs.app }}".Trim()
+            if ($app) {
+              $candidate = "scoop/$app.json"
+              if (-not (Test-Path -LiteralPath $candidate)) {
+                Write-Error "Manifest not found: $candidate"
+                exit 1
+              }
+              $manifests = @($candidate)
+            }
+            else {
+              $manifests = @(Get-ChildItem -LiteralPath "scoop" -Filter "*.json" | Sort-Object Name | ForEach-Object { "scoop/$($_.Name)" })
+            }
+          }
+          else {
+            $baseRef = "${{ github.base_ref }}"
+            git fetch origin $baseRef
+            $changed = @(git diff --name-only --diff-filter=ACMR "origin/$baseRef...HEAD")
+            Write-Host "Changed files:"
+            $changed | ForEach-Object { Write-Host "  $_" }
+
+            $infraChanged = $changed | Where-Object { $_ -in @("verify_scoop.ps1", ".github/workflows/ci.yml") }
+            if ($infraChanged) {
+              Write-Host "CI or verification script changed; verifying all manifests."
+              $manifests = @(Get-ChildItem -LiteralPath "scoop" -Filter "*.json" | Sort-Object Name | ForEach-Object { "scoop/$($_.Name)" })
+            }
+            else {
+              $manifests = @($changed | Where-Object { $_ -match '^scoop/[^/]+\.json$' })
+            }
+          }
+
+          $listFile = Join-Path $env:RUNNER_TEMP "target_manifests.txt"
+          if ($manifests.Count -gt 0) {
+            $manifests | Set-Content -LiteralPath $listFile -Encoding UTF8
+            "has_targets=true" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+            Write-Host "Target manifests ($($manifests.Count)):"
+            $manifests | ForEach-Object { Write-Host "  $_" }
+          }
+          else {
+            "has_targets=false" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+            Write-Host "No target manifests to verify."
+          }
+
+      - name: Install Scoop
+        if: steps.targets.outputs.has_targets == 'true'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $scoopDir = Join-Path $env:RUNNER_TEMP "scoop"
+          $installer = Join-Path $env:RUNNER_TEMP "install-scoop.ps1"
+          Invoke-RestMethod -Uri "https://get.scoop.sh" -OutFile $installer
+          & $installer -RunAsAdmin -ScoopDir $scoopDir
+          "SCOOP=$scoopDir" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "$scoopDir\shims" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
+      - name: Verify Scoop Manifests
+        if: steps.targets.outputs.has_targets == 'true'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $listFile = Join-Path $env:RUNNER_TEMP "target_manifests.txt"
+          $manifests = @(Get-Content -LiteralPath $listFile | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
+          & .\verify_scoop.ps1 -ManifestPath $manifests
