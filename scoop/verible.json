@@ -24,7 +24,6 @@
         "re": "v(?<version>[\\d]*\\.[\\d]*\\-[\\d]{4}\\-[\\da-zA-Z]*)"
     },
     "autoupdate": {
-        "url": "https://github.com/chipsalliance/verible/releases/download/v$version/verible-v$version-win64.zip",
-        "extract_dir": "verible-v$version-win64"
+        "url": "https://github.com/chipsalliance/verible/releases/download/v$version/verible-v$version-win64.zip"
     }
 }
